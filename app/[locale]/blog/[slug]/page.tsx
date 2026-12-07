@@ -10,6 +10,7 @@ import { getCopy } from '@/lib/site/content';
 import { localizedMetadata } from '@/lib/site/metadata';
 import { UI_LABELS } from '@/lib/site/uiLabels';
 import { getPrayerSpaceCopy } from '@/lib/site/prayerSpace';
+import { getAboutCopy } from '@/lib/site/about';
 
 export function generateStaticParams() {
   return BLOG_SLUGS.map((slug) => ({ slug }));
@@ -75,8 +76,8 @@ export default async function ArticlePage({ params }: { params: Promise<{ locale
           inLanguage: value,
           mainEntityOfPage: articleUrl,
           url: articleUrl,
-          author: { '@type': 'Organization', name: 'Vella', url: SITE_URL },
-          publisher: { '@type': 'Organization', name: 'Vella', url: SITE_URL, logo: { '@type': 'ImageObject', url: `${SITE_URL}/icon-512.png` } },
+          author: { '@type': 'Organization', '@id': `${SITE_URL}/#organization`, name: 'Vella', url: absoluteUrl(value, '/about') },
+          publisher: { '@type': 'Organization', '@id': `${SITE_URL}/#organization`, name: 'Vella', url: SITE_URL, logo: { '@type': 'ImageObject', url: `${SITE_URL}/icon-512.png` } },
           image: `${SITE_URL}${post.socialImage ?? '/og.png'}`,
         },
         {
@@ -95,6 +96,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ locale
           <div className="article-meta"><span>{post.category}</span><span>·</span><span>{post.dateLabel}</span><span>·</span><span>{post.readTime}</span></div>
           <h1>{post.title}</h1>
           <p>{post.description}</p>
+          <p>{getAboutCopy(value).publisher}: <Link href={`${localizedPath(value, '/about')}#editorial`}>Vella</Link></p>
         </div>
       </header>
       <article className="article-body">

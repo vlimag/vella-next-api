@@ -9,6 +9,7 @@ const STATIC_PATHS = [
   PRAYER_SPACE_PATH,
   '/blog',
   '/support',
+  '/about',
   '/privacy',
   '/terms',
   '/community-guidelines',
@@ -18,9 +19,11 @@ const STATIC_PATHS = [
 // Product schema, contextual links and discovery metadata revised on this date.
 // Legal/support pages and the unchanged article bodies retain their own dates.
 const DISCOVERY_UPDATED_AT = new Date('2026-11-24T00:00:00.000Z');
+const IDENTITY_UPDATED_AT = new Date('2026-12-07T00:00:00.000Z');
 const PREVIOUS_STATIC_UPDATED_AT = new Date('2026-08-24T00:00:00.000Z');
 const STATIC_UPDATED_AT: Record<(typeof STATIC_PATHS)[number], Date> = {
-  '': DISCOVERY_UPDATED_AT,
+  '': IDENTITY_UPDATED_AT,
+  '/about': IDENTITY_UPDATED_AT,
   '/features': DISCOVERY_UPDATED_AT,
   [PRAYER_SPACE_PATH]: DISCOVERY_UPDATED_AT,
   '/blog': DISCOVERY_UPDATED_AT,

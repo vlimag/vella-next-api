@@ -98,6 +98,6 @@ describe('organic article cluster', () => {
       const entry = entries.find((item) => item.url === absoluteUrl(locale, '/blog'));
       expect(new Date(entry!.lastModified!).getTime()).toBeGreaterThanOrEqual(latest);
     }
-    expect(entries).toHaveLength(120);
+    expect(entries).toHaveLength(128);
   });
 });

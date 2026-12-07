@@ -24,7 +24,7 @@ export function Footer({ locale, copy }: { locale: Locale; copy: SiteCopy }) {
         </div>
         <div className="footer-column">
           <h2>{copy.footer.company}</h2>
-          <Link href={`${home}#story`}>{copy.footer.about}</Link>
+          <Link href={localizedPath(locale, '/about')}>{copy.footer.about}</Link>
           <Link href={`${home}#download`}>{copy.nav.download}</Link>
           <a href="mailto:hello@vella.one">hello@vella.one</a>
         </div>

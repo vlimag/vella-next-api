@@ -899,7 +899,7 @@ describe('Vella localized website', () => {
 
   it('publishes unique localized URLs with hreflang alternates', () => {
     const entries = sitemap();
-    const expected = LOCALES.length * (9 + BLOG_SLUGS.length);
+    const expected = LOCALES.length * (10 + BLOG_SLUGS.length);
     expect(entries).toHaveLength(expected);
     expect(new Set(entries.map((entry) => entry.url)).size).toBe(expected);
     for (const entry of entries) {
@@ -912,7 +912,8 @@ describe('Vella localized website', () => {
     expect(entries.every((entry) => new URL(entry.url).hostname === 'vella.one')).toBe(true);
     expect(entries.every((entry) => !new URL(entry.url).pathname.startsWith('/en'))).toBe(true);
     const expectedStaticDates = new Map<string, string>([
-      ['', '2026-11-24T00:00:00.000Z'],
+      ['', '2026-12-07T00:00:00.000Z'],
+      ['/about', '2026-12-07T00:00:00.000Z'],
       ['/features', '2026-11-24T00:00:00.000Z'],
       [PRAYER_SPACE_PATH, '2026-11-24T00:00:00.000Z'],
       ['/blog', '2026-11-24T00:00:00.000Z'],

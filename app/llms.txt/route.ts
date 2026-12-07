@@ -6,6 +6,7 @@ export function GET() {
 > Vella is a daily Christian faith app for Scripture reflection, guided habits, private notes, and moderated community.
 
 Canonical website: ${SITE_URL}
+Operator and editorial standards: ${SITE_URL}/about
 Product features: ${SITE_URL}/features
 Private Prayer Space: ${SITE_URL}/features/prayer-space
 Journal: ${SITE_URL}/blog

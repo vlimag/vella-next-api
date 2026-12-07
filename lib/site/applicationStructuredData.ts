@@ -28,5 +28,6 @@ export function buildApplicationStructuredData(locale: Locale, description: stri
     featureList,
     publisher: { '@type': 'Organization', '@id': `${SITE_URL}/#organization`, name: 'Vella', url: SITE_URL },
     downloadUrl: availableStoreUrls(),
+    sameAs: availableStoreUrls(),
   };
 }
