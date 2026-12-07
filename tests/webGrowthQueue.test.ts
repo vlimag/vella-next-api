@@ -11,6 +11,25 @@ function event(index = 1): WebGrowthEvent {
 }
 
 describe('website growth outbox', () => {
+  it.each(['ai_chatgpt', 'ai_claude', 'ai_perplexity', 'ai_copilot'])('delivers %s and legacy events through the real API contract after a reload', async (source) => {
+    const cache = storage();
+    const ai = { ...event(1), properties: { ...event(1).properties, source } };
+    const legacy = event(2);
+    cache.setItem(WEB_GROWTH_STORAGE_KEY, JSON.stringify([ai, legacy]));
+    const received: WebGrowthEvent[] = [];
+    const queue = createWebGrowthQueue(cache, async (events) => {
+      const parsed = await parseGrowthEventRequest(new Request('https://vella.one/api/v1/analytics/events', {
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ events }),
+      }));
+      expect(parsed).toHaveProperty('events');
+      received.push(...events);
+      return { ok: true, status: 202 };
+    });
+    await queue.flush();
+    expect(received).toEqual([ai, legacy]);
+    expect(cache.getItem(WEB_GROWTH_STORAGE_KEY)).toBe('[]');
+  });
+
   it('delivers an allowlisted article identifier and drops private content in restored events', async () => {
     const cache = storage();
     const valid = { ...event(1), properties: { ...event(1).properties, content: 'guide_night_prayer' } };

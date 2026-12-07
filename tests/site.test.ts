@@ -1236,6 +1236,9 @@ describe('Vella localized website', () => {
     const build = playStoreCampaignUrl as (placement: 'blog-article', context?: { source: string; content: string }) => string;
     const referrer = (context: { source: string; content: string }) => new URLSearchParams(new URL(build('blog-article', context)).searchParams.get('referrer')!);
     expect(referrer({ source: 'search', content: 'guide_night_prayer' }).get('utm_content')).toBe('search.guide_night_prayer.blog-article');
+    for (const source of ['ai_chatgpt', 'ai_claude', 'ai_perplexity', 'ai_copilot']) {
+      expect(referrer({ source, content: 'guide_night_prayer' }).get('utm_content')).toBe('referral.guide_night_prayer.blog-article');
+    }
     expect(referrer({ source: 'https://google.com/private', content: 'guide_night_prayer' }).get('utm_content')).toBe('blog-article');
     expect(referrer({ source: 'search', content: 'my-private-prayer' }).get('utm_content')).toBe('blog-article');
   });

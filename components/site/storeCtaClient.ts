@@ -16,7 +16,7 @@ export function browserFirstTouch(): WebFirstTouch {
   if (firstTouch) return firstTouch;
   let storage: Storage | undefined;
   try { storage = window.sessionStorage; } catch { /* Disabled storage uses the in-memory snapshot. */ }
-  firstTouch = firstTouchContext(window.location.pathname, document.referrer, storage);
+  firstTouch = firstTouchContext(window.location.pathname, document.referrer, storage, window.location.search);
   return firstTouch;
 }
 

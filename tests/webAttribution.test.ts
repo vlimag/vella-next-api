@@ -9,6 +9,43 @@ const { canonicalRouteClass, coarseReferrerClass, storeClickRouteClass } = webAt
 const { publicContentCode, firstTouchContext } = webAttribution;
 
 describe('web acquisition attribution', () => {
+  it.each([
+    ['https://chatgpt.com/c/private', 'ai_chatgpt'],
+    ['https://chat.openai.com/', 'ai_chatgpt'],
+    ['https://claude.ai/chat/private', 'ai_claude'],
+    ['https://www.perplexity.ai/search/private', 'ai_perplexity'],
+    ['https://copilot.microsoft.com/', 'ai_copilot'],
+  ])('classifies %s without retaining its private path', (referrer, source) => {
+    expect(coarseReferrerClass(referrer)).toBe(source);
+    expect(firstTouchContext('/pt', referrer)).toEqual({ source, content: 'home' });
+  });
+
+  it('does not mistake lookalikes, credential URLs or ordinary Bing searches for AI referrals', () => {
+    for (const referrer of ['https://chatgpt.com.evil.test/', 'https://notclaude.ai/', 'https://claude.ai@evil.test/', 'https://user:private@chatgpt.com/']) {
+      expect(coarseReferrerClass(referrer)).toBe('referral');
+    }
+    expect(coarseReferrerClass('https://www.bing.com/search?q=private')).toBe('search');
+  });
+
+  it.each([
+    ['chatgpt.com', 'ai_chatgpt'], ['ChatGPT', 'ai_chatgpt'],
+    ['claude.ai', 'ai_claude'], ['claude', 'ai_claude'],
+    ['perplexity', 'ai_perplexity'], ['copilot', 'ai_copilot'],
+  ])('keeps only the allowlisted UTM source %s when referrer is absent', (value, source) => {
+    expect(firstTouchContext('/pt/features', '', undefined, `?utm_source=${value}&q=private`)).toEqual({ source, content: 'features' });
+  });
+
+  it('ignores ambiguous, unknown and oversized UTM input and preserves a saved first touch', () => {
+    for (const query of ['?utm_source=chatgpt.com&utm_source=claude.ai', '?utm_source=chatgpt.com/private', '?utm_source=%ZZ', `?utm_source=chatgpt.com&private=${'x'.repeat(2048)}`]) {
+      expect(firstTouchContext('/pt', 'https://www.google.com/', undefined, query)).toEqual({ source: 'search', content: 'home' });
+    }
+    const values = new Map<string, string>();
+    const storage = { getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => { values.set(key, value); } };
+    expect(firstTouchContext('/pt', '', storage, '?utm_source=chatgpt.com&q=private')).toEqual({ source: 'ai_chatgpt', content: 'home' });
+    expect(firstTouchContext('/pt/features', 'https://claude.ai/', storage, '?utm_source=claude')).toEqual({ source: 'ai_chatgpt', content: 'home' });
+    expect([...values.values()].join('')).not.toMatch(/private|https|utm_|chatgpt\.com/);
+  });
+
   it('reduces localized URLs to bounded canonical route classes', () => {
     expect(canonicalRouteClass('/pt/blog/a-gentle-daily-scripture-rhythm')).toBe('blog_article');
     expect(canonicalRouteClass('/features/prayer-space')).toBe('prayer_space');

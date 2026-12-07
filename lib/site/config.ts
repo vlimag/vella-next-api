@@ -25,7 +25,7 @@ export type StoreCtaPlacement =
   | 'prayer-space'
   | 'blog-article';
 
-export const WEB_REFERRER_CLASSES = ['direct', 'search', 'social', 'referral', 'internal'] as const;
+export const WEB_REFERRER_CLASSES = ['direct', 'search', 'social', 'referral', 'internal', 'ai_chatgpt', 'ai_claude', 'ai_perplexity', 'ai_copilot'] as const;
 export const WEB_CONTENT_CODES = [
   'home', 'features', 'prayer_space', 'blog_index', 'blog_article', 'support', 'legal', 'other',
   'guide_bible_start', 'guide_night_prayer', 'guide_prayer_space',
@@ -50,7 +50,9 @@ export function playStoreCampaignUrl(placement: StoreCtaPlacement, context?: Web
     utm_source: 'vella.one',
     utm_medium: 'website',
     utm_campaign: STORE_CAMPAIGN,
-    utm_content: isWebFirstTouch(context) ? `${context.source}.${context.content}.${placement}` : placement,
+    // Existing mobile releases only understand the original coarse classes.
+    // Keep AI detail in web events without changing the install-referrer contract.
+    utm_content: isWebFirstTouch(context) ? `${context.source.startsWith('ai_') ? 'referral' : context.source}.${context.content}.${placement}` : placement,
   });
   url.searchParams.set('referrer', referrer.toString());
   return url.toString();
