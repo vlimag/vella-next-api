@@ -1,6 +1,17 @@
 # Vella Brazil Android Growth Playbook
 
-Last updated: 2026-11-24
+Last updated: 2026-12-07
+
+## December 7: AI discovery foundation
+
+The operator approved privacy-safe website AI-source measurement and localized
+identity/editorial transparency. See `AI_VISIBILITY_MEASUREMENT.md` for the exact
+codes, platform dashboards, interpretation limits and owner-controlled Business
+Hub verification. New website AI codes normalize to legacy referral only in Play
+links; the app, onboarding, subscription economics and paused campaigns are not
+changed. No new devotional article, human-review claim or business profile is
+published as part of this work. Actual release status/IDs belong in the release
+receipt; source changes and test results alone are not proof of a live deployment.
 
 ## November 24 conversion recovery
 
