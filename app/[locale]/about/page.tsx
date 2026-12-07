@@ -3,9 +3,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/site/JsonLd';
 import { PageShell } from '@/components/site/PageShell';
-import { StoreLinks } from '@/components/site/StoreLinks';
 import { getAboutCopy } from '@/lib/site/about';
-import { LEGAL_OPERATOR, SITE_URL, SUPPORT_EMAIL, absoluteUrl, isLocale, localizedPath } from '@/lib/site/config';
+import { ANDROID_STORE_AVAILABLE, APP_STORE_URL, IOS_STORE_AVAILABLE, LEGAL_OPERATOR, PLAY_STORE_URL, SITE_URL, SUPPORT_EMAIL, absoluteUrl, isLocale, localizedPath } from '@/lib/site/config';
 import { getCopy } from '@/lib/site/content';
 import { buildOrganizationStructuredData } from '@/lib/site/homeStructuredData';
 import { localizedMetadata } from '@/lib/site/metadata';
@@ -49,7 +48,14 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
             <section id="editorial"><h2>{about.editorialTitle}</h2><p>{about.editorialBody}</p></section>
             <section><h2>{about.scriptureTitle}</h2><p>{about.scriptureBody}</p></section>
             <section><h2>{about.correctionsTitle}</h2><p>{about.correctionsBody}</p><p><a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a></p></section>
-            <section><h2>{copy.footer.product}</h2><StoreLinks copy={copy.download} /></section>
+            {ANDROID_STORE_AVAILABLE || IOS_STORE_AVAILABLE ? (
+              <section>
+                <h2>{copy.footer.product}</h2>
+                {/* Editorial identity references, not homepage conversion buttons. */}
+                {ANDROID_STORE_AVAILABLE ? <p><a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer">{copy.download.playStore}</a></p> : null}
+                {IOS_STORE_AVAILABLE ? <p><a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer">{copy.download.appStore}</a></p> : null}
+              </section>
+            ) : null}
           </div>
         </div>
       </article>

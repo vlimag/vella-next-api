@@ -22,6 +22,8 @@ describe('truthful localized publisher identity', () => {
     expect(markup).toContain(`href="${prefix}/privacy"`);
     expect(markup).toContain('https://apps.apple.com/app/id6790616297');
     expect(markup).toContain('https://play.google.com/store/apps/details');
+    expect(markup).not.toContain('vella-store-cta-home-download');
+    expect(markup).toContain('href="https://play.google.com/store/apps/details?id=io.vella.app"');
     const data = [...markup.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gu)].flatMap(m => JSON.parse(m[1]));
     expect(data.find(x => x['@type'] === 'AboutPage')).toMatchObject({ url: `https://vella.one${prefix}/about`, mainEntity: { '@id': 'https://vella.one/#organization' } });
     expect(data.some(x => x['@type'] === 'Person')).toBe(false);

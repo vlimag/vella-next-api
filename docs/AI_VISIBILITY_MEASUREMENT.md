@@ -38,6 +38,10 @@ not deterministic AI-to-install/subscription attribution. iOS store clicks also
 do not establish which person subsequently installed or purchased. Do not
 present these events as subscriptions or platform mention counts.
 
+Plain official-listing references in the About/editorial page are intentionally
+not conversion buttons and emit no homepage CTA ID or Play campaign payload.
+Only the instrumented conversion CTAs contribute to `store_cta_clicked`.
+
 ## Platform-side visibility
 
 - **ChatGPT:** [Business Hub](https://chatgpt.com/business-hub/) can provide
@@ -77,19 +81,34 @@ uses only Vella's fixed public event codes, a finite window, and suppresses sour
 groups with fewer than 20 distinct page-session identifiers. It is not a customer
 count and must not be joined to private spiritual content or other apps' schemas:
 
+Bind `release_at` to the verified production deployment timestamp from the release
+receipt (for example, with psql's `\set release_at 'timestamp from receipt'`).
+The current website producer does not set `traffic_type`: report its NULL rows as
+`unmarked`, not certified production/external traffic. Exclude explicitly tagged
+tests; even `producer_marked_production` is only a producer label, not proof that
+the visitor is not the operator. Apply known test/operator exclusions where available.
+
 ```sql
 select properties ->> 'source' as source,
+       case when traffic_type is null then 'unmarked'
+            else 'producer_marked_production' end as traffic_cohort,
        count(*) filter (where event_name = 'landing_viewed') as landing_events,
        count(*) filter (where event_name = 'store_cta_clicked') as store_click_events
 from faith_harbor.growth_analytics_events
-where platform = 'web' and app_version = 'site' and traffic_type = 'production'
-  and received_at >= greatest(now() - interval '28 days', timestamptz '2026-12-07 00:00:00-03')
+where platform = 'web' and app_version = 'site' and traffic_type is distinct from 'test'
+  and received_at >= greatest(now() - interval '28 days', :'release_at'::timestamptz)
   and received_at < now()
   and event_name in ('landing_viewed', 'store_cta_clicked')
   and properties ->> 'source' in ('ai_chatgpt', 'ai_claude', 'ai_perplexity', 'ai_copilot')
-group by properties ->> 'source'
+group by properties ->> 'source', traffic_type
 having count(distinct install_id) >= 20;
 ```
+
+The read-only fixture in `tests/fixtures/aiVisibilityCohorts.sql` can be prepended
+to this query after replacing the table with `fixture_events` and binding the
+release time to `now() - interval '30 minutes'`. It must return 20 unmarked
+ChatGPT landing events/one click and 20 producer-marked Claude landing events;
+explicit test and pre-release rows must be absent. It creates no tables or data.
 
 ## Optional manual prompt sample
 

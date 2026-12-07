@@ -1,4 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createRequire } from 'node:module';
+
+const { renderToStaticMarkup } = createRequire(import.meta.url)('react-dom/server') as { renderToStaticMarkup: (node: unknown) => string };
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -20,5 +23,11 @@ describe('public app availability in structured data', () => {
     expect(app.operatingSystem).toBe(systems);
     expect(app.downloadUrl).toEqual(downloads);
     expect(app.url).toBe('https://vella.one/pt');
+    expect(app.sameAs).toEqual(downloads);
+    const { default: AboutPage } = await import('@/app/[locale]/about/page');
+    const markup = renderToStaticMarkup(await AboutPage({ params: Promise.resolve({ locale: 'pt' }) }));
+    for (const url of ['https://play.google.com/store/apps/details?id=io.vella.app', 'https://apps.apple.com/app/id6790616297']) {
+      expect(markup.includes(`href="${url}"`)).toBe(downloads.includes(url));
+    }
   });
 });
